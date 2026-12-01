@@ -7,8 +7,8 @@ gradle-tooling = "9.6.0"  #从这里获得最新版本资讯：https://repo.grad
 # aapt2
 aapt2-proto = "8.3.0-10880808"
 aaptCompiler = "8.13.0"
-androidToolsCommon = "31.13.2"
-androidToolsCommonB = "31.13.2"
+androidToolsCommon = "32.5.3"
+androidToolsCommonB = "32.5.3"
 jetbrainsAnnotations = "26.1.0"
 checkerFramework = "4.4.0"
 # proto 相关
