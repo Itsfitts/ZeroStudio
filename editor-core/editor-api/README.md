@@ -359,17 +359,10 @@ Configuration validation is part of the public value contract: `tabWidth`, `font
 `LanguageDescriptor` copies `fileExtensions`, `mimeTypes` and `aliases` at construction and exposes unmodifiable insertion-ordered snapshots. `SyntaxToken.modifiers` and `DocumentSymbol.children` follow the same ownership rule. The three types preserve the value behavior previously supplied by Kotlin data classes (`componentN`, `copy`, structural equality, hash code and readable `toString`). These guarantees also cover `CompletionItem` (additional edits, commit characters and command arguments), `Diagnostic` (tags and related information), `CodeAction` (edits and diagnostics), `HoverInformation.contents`, `SignatureInformation.parameters`, `SignatureHelp.signatures` and `CompletionList.items`. Each collection-bearing value type preserves the data-class component/copy/structural value behavior. Feature/workspace and input DTO collections remain under separate audit and must not be assumed immutable.
 
 
-## Feature and workspace edit collection ownership
+## Symbol resolution result validation
 
-The workspace-edit boundary owns defensive snapshots of all published collections. `WorkspaceEdit`
-copies the expected-version map, each per-document replacement list, resource-operation list and
-annotation map. `WorkspaceEditPreview`, `WorkspaceEditApplyResult.Applied`,
-`WorkspaceEditApplyResult.VersionConflict` and `RefactoringPreview` likewise expose
-unmodifiable snapshots. These values retain their constructor shape, destructuring, `copy()`,
-structural equality, hash code and readable value representation.
+`SymbolResolutionRequest` pins analysis to a borrowed `DocumentSnapshot`; providers must not close it. A provider result is not safe to publish merely because it carries a document ID and version. Call `SymbolResolutionResult.validateAgainst(request)` or use `DocumentSymbolResolver.resolveValidated(request)` before publication.
 
-This is an API ownership guarantee, not an implementation of workspace transaction execution.
-Atomic locking, version validation, resource staging, rollback and post-commit event publication
-remain the responsibility of the workspace-edit runtime. Other collection-bearing feature DTOs
-(Search/Diff/Decoration, Snippet, Keymap and CodeLens) remain under the continuing collection
-ownership audit and must not be assumed immutable until their own contracts and tests are updated.
+The checked path requires exact document identity and version equality. A mismatch throws `StaleSymbolResolutionException` and must be discarded/recomputed; it is not treated as an empty result. It also validates the total symbol count against `maxSymbols`, every root and descendant range against the snapshot byte length, child-range containment within the parent, and the `includeChildren` request flag. Traversal is iterative to remain safe for deeply nested symbol trees.
+
+`resolveValidated()` preserves `null` for the no-result case. The raw `resolve()` method remains for compatibility and does not itself wrap arbitrary implementations; hosts publishing its result must call `validateAgainst()` or provide equivalent checks. Provider scheduling, priority arbitration, parser cancellation and close races belong to the host/provider runtime, not this API contract.
