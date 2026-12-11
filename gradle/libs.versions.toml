@@ -470,6 +470,7 @@ xml-jb-annotations = { module = "org.jetbrains:annotations", version = "26.1.0" 
 xml-javax-stream = { module = "zerostudio:javax-stream", version = "1.0" }
 
 # Tests
+ junit = { module = "junit:junit", version.ref = "junit" }
 tests-junit = { module = "junit:junit", version.ref = "junit" }
 tests-junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit-jupiter" }
 tests-junit-platformLauncher = { module = "org.junit.platform:junit-platform-launcher" }
