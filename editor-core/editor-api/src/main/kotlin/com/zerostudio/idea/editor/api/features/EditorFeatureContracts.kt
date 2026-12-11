@@ -945,3 +945,12 @@ private fun immutableFeatureMap(values: Map<String, String>): Map<String, String
 
 private fun <T> immutableFeatureSet(values: Set<T>): Set<T> =
   Collections.unmodifiableSet(LinkedHashSet(values))
+
+private fun <T> immutableList(values: List<T>): List<T> =
+  Collections.unmodifiableList(ArrayList(values))
+
+private fun <K, V> immutableMap(values: Map<K, V>): Map<K, V> =
+  Collections.unmodifiableMap(LinkedHashMap(values))
+
+private fun <T> immutableSet(values: Set<T>): Set<T> =
+  Collections.unmodifiableSet(LinkedHashSet(values))
