@@ -168,7 +168,21 @@ jobs:
             GRADLE_ARGS=("$BUILD_TYPE")
             echo "Running default APK build type: $BUILD_TYPE"
           fi
-          ./gradlew "${GRADLE_ARGS[@]}" --build-cache --max-workers=2 --stacktrace --console=plain 2>&1 | tee build-apk-gradle.log
+          for ATTEMPT in 1 2 3; do
+            if ./gradlew "${GRADLE_ARGS[@]}" --build-cache --max-workers=2 --stacktrace --console=plain 2>&1 | tee build-apk-gradle.log; then
+              exit 0
+            else
+              GRADLE_STATUS=${PIPESTATUS[0]}
+            fi
+
+            if [[ "$ATTEMPT" -eq 3 ]] || ! grep -Eqi "429|Too Many Requests|status code 429" build-apk-gradle.log; then
+              exit "$GRADLE_STATUS"
+            fi
+
+            RETRY_DELAY=$((ATTEMPT * 30))
+            echo "::warning::Maven Central returned HTTP 429 during Gradle dependency resolution; retrying in ${RETRY_DELAY}s (attempt $((ATTEMPT + 1))/3)"
+            sleep "$RETRY_DELAY"
+          done
 
       - name: Upload APK build diagnostic log
         if: always()
